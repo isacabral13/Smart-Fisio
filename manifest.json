@@ -1,0 +1,17 @@
+{
+  "name": "SMART Fisio",
+  "short_name": "SMART Fisio",
+  "description": "Montador de metas terapêuticas de fisioterapia",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f4f6f8",
+  "theme_color": "#263c59",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

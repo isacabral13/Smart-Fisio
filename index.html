@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<link rel="manifest" href="./manifest.json">
+
+<meta name="theme-color" content="#263c59">
+
+<meta name="mobile-web-app-capable" content="yes">
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+
+<meta name="apple-mobile-web-app-status-bar-style"
+      content="default">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fisioterapia | Metas Terapêuticas</title>
+<style>
+:root{--primary:#263c59;--accent:#397b72;--bg:#f4f6f8;--white:#fff;--text:#243040;--muted:#65748b;--border:#dce3e9;--warn:#9b3131}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--text)}
+header{background:var(--primary);color:white;padding:24px;text-align:center}header h1{margin:0 0 8px}header p{margin:0;opacity:.85}
+.container{max-width:1100px;margin:24px auto;padding:0 16px}.card{background:var(--white);padding:22px;border-radius:14px;margin-bottom:18px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+h2{font-size:19px;margin-top:0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+label{display:block;font-weight:bold;margin:14px 0 7px}select,input,textarea{width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;font-size:15px;background:white;color:var(--text)}
+textarea{min-height:80px;resize:vertical}button{padding:11px 15px;border:none;border-radius:8px;cursor:pointer;font-weight:bold;font-size:14px}button:hover{opacity:.88}
+.primary{background:var(--accent);color:white}.secondary{background:#e8eef3;color:var(--primary)}.danger{background:#fbe5e5;color:#9b3131}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.preview{background:#edf5f2;border-left:5px solid var(--accent);padding:16px;border-radius:8px;margin:15px 0;line-height:1.6;min-height:50px}
+.goal{padding:16px;border:1px solid var(--border);border-radius:10px;margin-bottom:12px;background:white}.goal p{line-height:1.6}.goal small{color:var(--muted)}
+.badge{background:#e4edf4;color:#294b68;border-radius:20px;padding:5px 10px;font-size:12px;display:inline-block;margin-bottom:8px}
+.goal-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.status{margin-top:10px}.muted{color:var(--muted)}.counter{font-size:13px;color:var(--muted);margin-bottom:12px}
+footer{text-align:center;color:var(--muted);padding:20px;font-size:12px}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.container{padding:0 10px}.card{padding:16px}}
+</style>
+</head>
+<body>
+<header><h1>Fisioterapia IdealCor - Complexo Américas</h1><p>Elaborador de Metas Terapêuticas - versão teste</p></header>
+<div class="container">
+<section class="card">
+<h2 id="formTitle">1. Construção da meta</h2>
+<div class="grid">
+<div><label for="verb">Verbo terapêutico</label><select id="verb"></select></div>
+<div><label for="category">Categoria da conduta</label><select id="category"></select></div>
+</div>
+<label for="conductSearch">Buscar conduta</label><input id="conductSearch" placeholder="Digite para filtrar a lista de condutas">
+<label for="conduct">Conduta / ação fisioterapêutica</label><select id="conduct"></select>
+<label for="metric">Métrica / desfecho esperado</label><input id="metric" placeholder="Ex.: 50 metros, 10 repetições, sob supervisão, por 10 minutos">
+<label for="deadline">Prazo</label><select id="deadline"><option value="">Selecione o prazo</option><option>6 horas</option><option>12 horas</option><option>24 horas</option><option>36 horas</option><option>48 horas</option><option>1 dia</option><option>2 dias</option><option>Personalizado</option></select>
+<div id="customDeadlineBox" hidden><label for="customDeadline">Prazo personalizado</label><input id="customDeadline" placeholder="Ex.: 72 horas"></div>
+<label for="criteria">Critério complementar (opcional)</label><textarea id="criteria" placeholder="Ex.: conforme tolerância, estabilidade clínica, assim que houver liberação, nível de assistência ou protocolo institucional"></textarea>
+<h2 style="margin-top:20px">Pré-visualização</h2><div class="preview" id="preview">Selecione os campos para visualizar a meta.</div>
+<div class="toolbar"><button class="primary" id="saveGoal">+ Adicionar meta ao plano</button><button class="secondary" id="cancelEdit" hidden>Cancelar edição</button><button class="secondary" id="resetForm">Limpar campos</button></div>
+</section>
+<section class="card">
+<h2>2. Plano terapêutico estruturado</h2><div class="counter" id="counter">0 metas</div><div id="goalList"><p class="muted">Nenhuma meta adicionada.</p></div>
+<div class="toolbar"><button class="primary" id="copyAll">Copiar plano terapêutico</button><button class="secondary" id="exportPlan">Exportar TXT</button><button class="danger" id="clearPlan">Limpar plano</button></div>
+</section>
+</div>
+<footer>SMART Fisio — Ferramenta de apoio à estruturação de metas. Individualize as metas conforme avaliação, segurança clínica e protocolos institucionais.</footer>
+<script>
+const verbs=["Avaliar","Reavaliar","Manter","Interromper","Aumentar","Reduzir","Iniciar","Progredir","Retomar","Treinar","Fortalecer","Estimular","Retirar","Ajustar","Rever","Orientar"];
+const database={
+"Respiratório":["Oxigenoterapia","CNAF","VNI / VPPI","Parâmetros ventilatórios","Desmame ventilatório","Extubação orotraqueal","Traqueostomia","Higiene brônquica","Mobilização de secreções","Eficácia da tosse","Expansão pulmonar","Cinesioterapia respiratória","Treinamento muscular respiratório","Aspiração de vias aéreas","Monitorização ventilatória","Alarmes da ventilação"],
+"Mobilidade e função":["Mobilidade no leito","Rolamento no leito","Posicionamento no leito","Controle de tronco sentado","Sedestação","Sedestação à beira-leito","Sedestação na poltrona","Transferência leito-poltrona","Transferência poltrona-leito","Ortostase","Marcha estacionária","Deambulação","Deambulação com auxílio","Marcha com andador","Marcha com bengala","Marcha com muletas","Marcha sem dispositivo","Mobilidade em cadeira","Subida e descida de escadas","Mobilização precoce","Atividades de vida diária","Reabilitação funcional"],
+"Cinesioterapia motora":["Exercícios passivos","Exercícios ativo-assistidos","Exercícios ativos","Exercícios ativo-resistidos","Fortalecimento muscular","Treinamento de resistência muscular","Amplitude de movimento","Controle de tronco","Báscula de quadril","Equilíbrio estático","Equilíbrio dinâmico","Coordenação motora","Treinamento funcional","Treinamento de transferência","Treinamento de marcha","Condicionamento físico","Cicloergometria","Motomed","Sara plus","Sittan","Exercícios em cadeia cinética aberta","Exercícios em cadeia cinética fechada","Treino de sentar e levantar","Treinamento de controle de tronco"],
+"Avaliação e monitorização":["Avaliação funcional","Reavaliação funcional","Escala IMS","Escala MRC","Escala MIF","TUG teste","Teste de sentar e levantar 5x","Teste de caminhada de 6 minutos","Monitorização de sinais vitais","Resposta hemodinâmica","Monitorização de sintomas","Avaliação da tolerância ao esforço","Avaliação da força muscular","Avaliação respiratória","Avaliação da mobilidade","Avaliação da dor","Avaliação de fadiga","Avaliação de risco de queda"],
+"Educação e continuidade":["Orientação ao paciente","Orientação aos familiares","Orientação ao cuidador","Educação para mobilização segura","Orientação sobre dispositivos","Adesão terapêutica","Atualização do plano terapêutico","Revisão das metas terapêuticas","Planejamento de alta","Orientação para continuidade do cuidado","Registro e passagem de plantão","Relatório de Transição de Cuidados"]
+};
+const $=id=>document.getElementById(id);
+let goals=[],editingIndex=null;
+verbs.forEach(v=>$("verb").add(new Option(v,v)));
+Object.keys(database).forEach(c=>$("category").add(new Option(c,c)));
+function populateConducts(){
+ const category=$("category").value,filter=$("conductSearch").value.trim().toLocaleLowerCase("pt-BR");
+ $("conduct").innerHTML="";
+ (database[category]||[]).filter(c=>c.toLocaleLowerCase("pt-BR").includes(filter)).forEach(c=>$("conduct").add(new Option(c,c)));
+ updatePreview();
+}
+function getDeadline(){return $("deadline").value==="Personalizado"?$("customDeadline").value.trim():$("deadline").value}
+function buildGoal(){
+ const v=$("verb").value,c=$("conduct").value,m=$("metric").value.trim(),t=getDeadline(),crit=$("criteria").value.trim();
+ if(!v||!c)return "";
+ let s=v+" "+c.toLowerCase();if(m)s+=", objetivando "+m;if(t)s+=", em até "+t;if(crit)s+=", "+crit;s+=".";return s;
+}
+function updatePreview(){$("preview").textContent=buildGoal()||"Selecione os campos para visualizar a meta."}
+function resetForm(){editingIndex=null;$("formTitle").textContent="1. Construção da meta";$("saveGoal").textContent="+ Adicionar meta ao plano";$("cancelEdit").hidden=true;$("verb").selectedIndex=0;$("category").selectedIndex=0;$("conductSearch").value="";populateConducts();$("metric").value="";$("deadline").value="";$("customDeadline").value="";$("customDeadlineBox").hidden=true;$("criteria").value="";updatePreview()}
+function addOrUpdateGoal(){
+ const sentence=buildGoal(),time=getDeadline();
+ if(!$("verb").value||!$("conduct").value||!time){alert("Selecione o verbo, a conduta e o prazo.");return}
+ const item={category:$("category").value,verb:$("verb").value,conduct:$("conduct").value,metric:$("metric").value.trim(),deadline:$("deadline").value,customDeadline:$("customDeadline").value.trim(),criteria:$("criteria").value.trim(),sentence,status:"Pendente"};
+ if(editingIndex===null)goals.push(item);else{item.status=goals[editingIndex].status;goals[editingIndex]=item}
+ renderGoals();resetForm();
+}
+function editGoal(i){
+ const g=goals[i];editingIndex=i;
+ $("formTitle").textContent="1. Editar meta";$("saveGoal").textContent="Salvar alterações";$("cancelEdit").hidden=false;
+ $("category").value=g.category; $("conductSearch").value="";populateConducts();
+ $("verb").value=g.verb;$("conduct").value=g.conduct;$("metric").value=g.metric||"";
+ $("deadline").value=g.deadline||"";$("customDeadline").value=g.customDeadline||"";
+ $("customDeadlineBox").hidden=$("deadline").value!=="Personalizado";$("criteria").value=g.criteria||"";
+ updatePreview();window.scrollTo({top:0,behavior:"smooth"});
+}
+function renderGoals(){
+ $("counter").textContent=goals.length+" "+(goals.length===1?"meta":"metas");
+ if(!goals.length){$("goalList").innerHTML='<p class="muted">Nenhuma meta adicionada.</p>';return}
+ $("goalList").innerHTML="";
+ goals.forEach((g,i)=>{const div=document.createElement("div");div.className="goal";const badge=document.createElement("span");badge.className="badge";badge.textContent=g.category;const p=document.createElement("p");p.textContent=(i+1)+". "+g.sentence;
+ const status=document.createElement("select");status.className="status";["Pendente","Em andamento","Atingida","Parcialmente atingida","Não atingida","Suspensa / revisada"].forEach(s=>status.add(new Option(s,s)));status.value=g.status;status.addEventListener("change",()=>{goals[i].status=status.value});
+ const actions=document.createElement("div");actions.className="goal-actions";const make=(label,cls,fn)=>{let b=document.createElement("button");b.textContent=label;b.className=cls;b.addEventListener("click",fn);return b};
+ actions.append(make("Editar","secondary",()=>editGoal(i)),make("Duplicar","secondary",()=>{goals.splice(i+1,0,{...g,status:"Pendente"});renderGoals()}),make("Copiar meta","secondary",()=>copyText(g.sentence)),make("Remover","danger",()=>{goals.splice(i,1);renderGoals()}));div.append(badge,p,status,actions);$("goalList").append(div)});
+}
+function planText(){return "PLANO TERAPÊUTICO - FISIOTERAPIA\n\n"+goals.map((g,i)=>(i+1)+". ["+g.category+"] "+g.sentence+"\nStatus: "+g.status).join("\n\n")}
+async function copyText(text){try{await navigator.clipboard.writeText(text);alert("Texto copiado!")}catch(e){fallbackCopy(text)}}
+function fallbackCopy(text){const ta=document.createElement("textarea");ta.value=text;document.body.append(ta);ta.select();try{document.execCommand("copy");alert("Texto copiado!")}catch(e){alert("Não foi possível copiar automaticamente.")}ta.remove()}
+function copyAll(){if(!goals.length){alert("Adicione pelo menos uma meta.");return}copyText(planText())}
+function exportPlan(){if(!goals.length){alert("Adicione metas antes de exportar.");return}const blob=new Blob([planText()],{type:"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="plano_terapeutico.txt";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function clearPlan(){if(confirm("Deseja remover todas as metas?")){goals=[];renderGoals();resetForm()}}
+$("category").addEventListener("change",populateConducts);$("conductSearch").addEventListener("input",populateConducts);$("conduct").addEventListener("change",updatePreview);$("verb").addEventListener("change",updatePreview);$("metric").addEventListener("input",updatePreview);$("criteria").addEventListener("input",updatePreview);
+$("deadline").addEventListener("change",()=>{$("customDeadlineBox").hidden=$("deadline").value!=="Personalizado";updatePreview()});$("customDeadline").addEventListener("input",updatePreview);
+$("saveGoal").addEventListener("click",addOrUpdateGoal);$("cancelEdit").addEventListener("click",resetForm);$("resetForm").addEventListener("click",resetForm);$("copyAll").addEventListener("click",copyAll);$("exportPlan").addEventListener("click",exportPlan);$("clearPlan").addEventListener("click",clearPlan);
+populateConducts();renderGoals();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .then(() => console.log("SMART Fisio instalado"))
+      .catch(error => console.error(error));
+  });
+}
+</script>
+</body>
+</html>
